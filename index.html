@@ -314,6 +314,15 @@ section{padding-block:76px}
 .rider.join{background:var(--hueso);color:var(--asfalto);border:3px dashed var(--rosa);box-shadow:none;justify-content:center;padding:28px;gap:14px;min-height:300px}
 .rider.join h3{font-size:2.4rem}
 .rider.join p{color:var(--gris)}
+.brands{margin-top:48px;padding-top:24px;border-top:3px solid var(--asfalto);display:grid;gap:16px}
+.brands .label{color:var(--gris)}
+.brands ul{list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:20px 36px;align-items:center}
+.brands li{display:flex;align-items:center}
+.brands img{height:44px;width:auto;max-width:160px;object-fit:contain;filter:grayscale(1);opacity:.85;transition:filter .2s,opacity .2s}
+.brands a:hover img,.brands a:focus-visible img{filter:none;opacity:1}
+.brands .bn{font-family:var(--display);font-size:1.8rem;color:var(--asfalto)}
+.join-acts{display:flex;gap:10px;flex-wrap:wrap}
+.rider.join .btn-dark{background:var(--asfalto);color:var(--hueso);box-shadow:4px 4px 0 var(--rosa)}
 .rider.join .btn{align-self:flex-start;font-size:1.2rem;box-shadow:4px 4px 0 var(--asfalto);border-color:var(--asfalto)}
 @media (max-width:620px){
   .rider-grid{grid-template-columns:1fr;gap:22px}
@@ -509,12 +518,16 @@ footer .mk{color:var(--hueso);font-size:1.15rem}
     <div class="wrap">
       <div class="sec-head">
         <div>
-          <span class="label">La crew</span>
+          <span class="label">El crew</span>
           <h2>Riders <span class="mk">colaboradores</span></h2>
           <p>La banda que rueda con la marca, de la chicken line al <span class="mk">podio</span>.</p>
         </div>
       </div>
       <div class="rider-grid" id="riderGrid"></div>
+      <div class="brands" id="brands" hidden>
+        <span class="label">Marcas que colaboran</span>
+        <ul id="brandRow"></ul>
+      </div>
     </div>
   </section>
 
@@ -527,8 +540,8 @@ footer .mk{color:var(--hueso);font-size:1.15rem}
         <span class="label" style="color:var(--amarillo)">Trail dogs</span>
         <h2 class="big">Nunca ruedas <span class="mk">solo</span></h2>
         <div class="txt">
-          <p>Él es <em>Bruno</em>, el perro del logo. Desde las primeras rodadas de uno de nosotros, nunca lo dejó rodar solo, y hoy es el embajador oficial de Llantas Lentas.</p>
-          <p>Los <em>trail dogs</em> son tradición en el MTB: los perros que le siguen el paso a su rider en cada bajada. ¿Ruedas con tu perro? Etiquétanos en Instagram y lo subimos.</p>
+          <p>Él es <em>Bruno</em>, el protagonista del logo. Desde nuestras primeras rodadas, Bruno siempre nos acompañó para no rodar solos. Hoy es el embajador oficial de Llantas Lentas.</p>
+          <p>Los <em>trail dogs</em> son tradición en el MTB: los perros que le siguen el paso en cada bajada. ¿Ruedas con tu perro? Etiquétanos en Instagram y lo subimos.</p>
         </div>
         <div class="ctas">
           <a class="btn btn-rosa" href="https://www.instagram.com/llantaslentas/" target="_blank" rel="noopener">Etiquétanos @llantaslentas</a>
@@ -600,7 +613,7 @@ footer .mk{color:var(--hueso);font-size:1.15rem}
         <div class="box">
           <span class="status gift label">De regalo</span>
           <h3>Stickers de regalo</h3>
-          <p>Cada playera llega con 2 stickers del logo principal, uno de ellos tornasol, para tu casco o tu bici.</p>
+          <p>Cada playera llega con 2 stickers del logo principal, para tu casco o tu bici.</p>
         </div>
       </div>
     </div>
@@ -631,6 +644,7 @@ footer .mk{color:var(--hueso);font-size:1.15rem}
       <div class="brand"><img src="img/logo-completo.svg" alt="" width="190" height="174" loading="lazy"><h2>Nos vemos en el <span class="mk">cerro</span></h2></div>
       <div class="links">
         <a href="https://www.instagram.com/llantaslentas/" target="_blank" rel="noopener"><span>Instagram</span><span class="label">@llantaslentas</span></a>
+        <a href="https://www.tiktok.com/@llantaslentas" target="_blank" rel="noopener"><span>TikTok</span><span class="label">@llantaslentas</span></a>
         <a id="waContact" href="#" target="_blank" rel="noopener"><span>WhatsApp</span><span class="label" id="waShow"></span></a>
       </div>
     </div>
@@ -764,7 +778,7 @@ const TIENDA = {
 const PRODUCTOS = [
   {id:"chicken-line", nombre:"Playera Chicken Line", cat:"Playeras", precio:450, nota:"Precio Drop 01", tallas:["CH","M","G","EG","EEG"], etiqueta:"Drop 01",
    desc:"Para los que hoy tocan chicken line y mañana sueltan frenos. Hecha para rodar, sudar y llenarse de polvo.",
-   regalo:"Incluye 2 stickers del logo de regalo, uno de ellos tornasol.",
+   regalo:"Incluye 2 stickers del logo de regalo.",
    /* Colores: cada uno con sus fotos. Si un color no tiene fotos, se ve un dibujo con "Foto en camino". */
    colores:[
      {id:"negro",  nombre:"Negro",  hex:"#0D0D0D", imagenes:["img/chicken-espalda.webp","img/chicken-collage.webp","img/chicken-bosque.webp","img/chicken-frente.webp"]},
@@ -783,6 +797,12 @@ const PRODUCTOS = [
    },
    tolerancia:{largo:"±2.5 cm (±1\")", ancho:"±1.9 cm (±3/4\")"},
    linkPago:""}
+];
+/* Marcas que colaboran: agrega una por línea. Mientras la lista esté vacía, la tira no se muestra.
+   logo: "img/marca-nombre.svg" (fondo transparente, de preferencia en una sola tinta)   url: sitio o Instagram de la marca (opcional)
+   Pide permiso a cada marca antes de publicar su logo. */
+const MARCAS = [
+  // {nombre:"Nombre de la marca", logo:"img/marca-nombre.svg", url:"https://www.instagram.com/usuario/"},
 ];
 /* Tarjeta de "próximo drop" al final de la tienda (pon false para quitarla) */
 const PROXIMAMENTE = true;
@@ -873,7 +893,7 @@ function cardHTML(p){
     <div class="body"><h3>${p.nombre}</h3><p class="desc">${p.desc}</p>
     <div class="row"><span class="price-wrap">${p.nota?`<span class="launch label">${p.nota}</span>`:""}<span class="price">${fmt(p.precio)} <small>MXN</small></span></span><button type="button" class="add" data-open="${p.id}">Ver playera</button></div></div></article>`;
 }
-const soonHTML = () => `<div class="soon-card"><span class="label">Próximo drop</span><h3>Ya estamos dibujando lo que sigue</h3><p>Al tiro en Instagram, compas: ahí avisamos primero.</p><a href="https://www.instagram.com/llantaslentas/" target="_blank" rel="noopener">@llantaslentas →</a></div>`;
+const soonHTML = () => `<div class="soon-card"><span class="label">Próximo drop</span><h3>Ya estamos dibujando lo que sigue</h3><p>Al tiro en Instagram: ahí avisamos primero.</p><a href="https://www.instagram.com/llantaslentas/" target="_blank" rel="noopener">@llantaslentas →</a></div>`;
 let modalId = null;
 function renderGrid(){
   const list = PRODUCTOS.filter(p=>filtro==="Todo"||p.cat===filtro);
@@ -906,6 +926,14 @@ function showLb(){
 function stepLb(d){ lb.i=(lb.i+d+lb.fotos.length)%lb.fotos.length; showLb(); }
 function closeLightbox(){ $("#lb").hidden=true; if(!modalId) lockScroll(false); }
 function setOrigin(img, x, y){ const r=img.getBoundingClientRect(); img.style.transformOrigin=`${((x-r.left)/r.width*100).toFixed(1)}% ${((y-r.top)/r.height*100).toFixed(1)}%`; }
+function renderBrands(){
+  const box = $("#brands"); if(!MARCAS.length){ box.hidden = true; return; }
+  $("#brandRow").innerHTML = MARCAS.map(m=>{
+    const inner = m.logo ? `<img src="${m.logo}" alt="${m.nombre}" loading="lazy">` : `<span class="bn">${m.nombre}</span>`;
+    return `<li>${m.url?`<a href="${m.url}" target="_blank" rel="noopener" aria-label="${m.nombre}">${inner}</a>`:inner}</li>`;
+  }).join("");
+  box.hidden = false;
+}
 function renderRiders(){
   const cards = RIDERS.map(r=>`<article class="rider">
       <div class="ph">${r.foto?`<img src="${r.foto}" alt="${r.nombre} rodando" loading="lazy">`:""}${r.ejemplo?`<span class="ex label">Ejemplo</span>`:""}</div>
@@ -915,7 +943,7 @@ function renderRiders(){
         <div class="tags">${(r.disciplina||[]).map(d=>`<span class="label">${d}</span>`).join("")}</div>
         ${r.frase?`<p class="quote">${r.frase}</p>`:""}
       </div></article>`).join("");
-  $("#riderGrid").innerHTML = cards + `<div class="rider join"><span class="label" style="color:var(--rosa)">¿Rodamos juntos?</span><h3>Súmate a la crew</h3><p>¿Eres rider y te late la marca? Mándanos DM con tus videos, sin importar tu nivel.</p><a class="btn btn-rosa" href="https://www.instagram.com/llantaslentas/" target="_blank" rel="noopener">Mándanos DM</a></div>`;
+  $("#riderGrid").innerHTML = cards + `<div class="rider join"><span class="label" style="color:var(--rosa)">¿Rodamos juntos?</span><h3>Súmate al crew</h3><p>¿Eres rider y te late la marca? Mándanos DM con tus videos, sin importar tu nivel.</p><div class="join-acts"><a class="btn btn-rosa" href="https://www.instagram.com/llantaslentas/" target="_blank" rel="noopener">Mándanos DM</a><a class="btn btn-dark" href="https://www.tiktok.com/@llantaslentas" target="_blank" rel="noopener">TikTok</a></div></div>`;
 }
 function addToCart(id){
   const p = PRODUCTOS.find(x=>x.id===id);
@@ -1018,7 +1046,7 @@ const inFrame = (()=>{ try{ return window.top!==window; }catch(e){ return true; 
 $("#waContact").href = waLink("¡Qué onda, Llantas Lentas! 🤘 Quiero información.");
 $("#waNote").textContent = `Si WhatsApp no abre, copia el pedido y mándalo al ${waPretty(TIENDA.whatsapp)}.`;
 
-renderFilters(); renderGrid(); renderRiders(); renderCart();
+renderFilters(); renderGrid(); renderRiders(); renderBrands(); renderCart();
 </script>
 
 </body>
