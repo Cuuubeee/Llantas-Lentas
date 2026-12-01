@@ -681,12 +681,12 @@ footer .mk{color:var(--hueso);font-size:1.15rem}
       <ul>
         <li>Tienes <b>15 días naturales</b> desde que recibes tu playera para pedir el cambio.</li>
         <li>La playera debe estar <b>sin uso, sin lavar y con su etiqueta</b>.</li>
-        <li>Como cada playera se manda a hacer, <b>el cambio de talla tarda 10 días hábiles</b>, contados desde que confirmamos tu cambio.</li>
+        <li>Como cada playera se manda a hacer, <b>el cambio de talla tarda 10 días hábiles</b>, contados desde que confirmamos tu cambio. Ese plazo incluye la fabricación y el día de entrega.</li>
         <li>En CDMX (Santa Fe y alrededores) el cambio no tiene costo: cuadramos punto y hora por WhatsApp.</li>
       </ul>
       <h3>Defectos</h3>
       <ul>
-        <li>Si tu playera llega con un defecto de fábrica (estampado, costuras o tela), te la cambiamos sin costo. El cambio también tarda 10 días hábiles. Si no podemos reponerla, te devolvemos tu dinero.</li>
+        <li>Si tu playera llega con un defecto de fábrica (estampado, costuras o tela), te la cambiamos sin costo. El cambio también tarda 10 días hábiles, con fabricación y entrega incluidas. Si no podemos reponerla, te devolvemos tu dinero.</li>
         <li>Avísanos dentro de los 15 días con una foto del detalle.</li>
       </ul>
       <h3>Devoluciones de dinero</h3>
@@ -775,7 +775,7 @@ const RIDERS = [
 /* ============================================== */
 
 const $ = s => document.querySelector(s);
-const tiempoTxt = () => TIENDA.tiempoEntrega ? `Tiempo estimado: ${TIENDA.tiempoEntrega}${TIENDA.anticipo?", contados desde que recibimos tu anticipo":", contados desde que confirmamos tu pedido"}.` : "Te confirmamos la fecha de entrega por WhatsApp al tomar tu pedido.";
+const tiempoTxt = () => TIENDA.tiempoEntrega ? `Te llega en ${TIENDA.tiempoEntrega}${TIENDA.anticipo?", contados desde que recibimos tu anticipo":", contados desde que confirmamos tu pedido"}. Incluye la fabricación y el día de entrega.` : "Te confirmamos la fecha de entrega por WhatsApp al tomar tu pedido.";
 const calcAnticipo = total => TIENDA.anticipo ? Math.min(total, Math.ceil(total*TIENDA.anticipo/100)) : 0;
 const fmt = n => new Intl.NumberFormat("es-MX",{style:"currency",currency:TIENDA.moneda,maximumFractionDigits:0}).format(n);
 const waPretty = n => "+" + n.replace(/^(\d{2})(\d)?(\d{2})(\d{4})(\d{4})$/, (m,a,b,c,d,e)=>`${a} ${b?b+" ":""}${c} ${d} ${e}`);
@@ -841,7 +841,7 @@ function productHTML(p, modo){
         <details><summary>Guía de tallas</summary><div class="dt">${guia}</div></details>
         ${tela}
         <details><summary>Entrega y pago</summary><div class="dt"><p><b>Entregas sobre pedido.</b> ${tiempoTxt()} Entrega en CDMX (Santa Fe y alrededores); cuadramos punto y hora por WhatsApp.</p><p>${TIENDA.anticipo?`<b>Anticipo del ${TIENDA.anticipo} %</b> con tarjeta, Mercado Pago o transferencia para mandar a hacer tu playera. El resto lo pagas al entregar, en efectivo o por transferencia.`:"Pagas con tarjeta o Mercado Pago, transferencia o efectivo al entregar."}</p></div></details>
-        <details><summary>Cambios</summary><div class="dt"><p>¿No te quedó? Te la cambiamos de talla dentro de los 15 días después de recibirla, sin uso y con etiqueta. Como la mandamos a hacer, el cambio tarda ${TIENDA.tiempoEntrega||"unos días"}. <button type="button" class="linkish" data-legal="cambios">Ver política completa</button></p></div></details>
+        <details><summary>Cambios</summary><div class="dt"><p>¿No te quedó? Te la cambiamos de talla dentro de los 15 días después de recibirla, sin uso y con etiqueta. Como la mandamos a hacer, el cambio tarda ${TIENDA.tiempoEntrega||"unos días"} e incluye fabricación y entrega. <button type="button" class="linkish" data-legal="cambios">Ver política completa</button></p></div></details>
       </div>
     </div>
   </article>`;
@@ -934,7 +934,7 @@ function updateOrder(){
   const full = $("#payMethod").value==="completo", total = sub+env, ant = full ? total : calcAnticipo(total);
   const payLabel = $("#payMethod").selectedOptions[0].textContent;
   const payTxt = TIENDA.anticipo>0 ? `Pago: ${payLabel}\nAnticipo: ${fmt(ant)} · Resto al entregar: ${fmt(total-ant)}` : `Pago: ${payLabel}`;
-  const txt = `¡Qué onda, Llantas Lentas! 🤘 Quiero hacer un pedido${nombre?" (soy "+nombre+")":""}:\n${lines.join("\n")}\nTotal: ${fmt(total)}\n${payTxt}\nEntrega: CDMX (sobre pedido, ${TIENDA.tiempoEntrega||"fecha por confirmar"})`;
+  const txt = `¡Qué onda, Llantas Lentas! 🤘 Quiero hacer un pedido${nombre?" (soy "+nombre+")":""}:\n${lines.join("\n")}\nTotal: ${fmt(total)}\n${payTxt}\nEntrega: CDMX (sobre pedido, ${TIENDA.tiempoEntrega||"fecha por confirmar"} con fabricación incluida)`;
   $("#orderText").value = txt;
   $("#waBtn").href = waLink(txt);
 }
