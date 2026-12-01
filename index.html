@@ -620,7 +620,7 @@ footer .mk{color:var(--hueso);font-size:1.15rem}
       <div class="brand"><img src="img/logo-completo.svg" alt="" width="190" height="174" loading="lazy"><h2>Nos vemos en el <span class="mk">cerro</span></h2></div>
       <div class="links">
         <a href="https://www.instagram.com/llantaslentas/" target="_blank" rel="noopener"><span>Instagram</span><span class="label">@llantaslentas</span></a>
-        <div><span>WhatsApp</span><span class="label" id="waShow"></span></div>
+        <a id="waContact" href="#" target="_blank" rel="noopener"><span>WhatsApp</span><span class="label" id="waShow"></span></a>
       </div>
     </div>
   </section>
@@ -914,7 +914,7 @@ function updateOrder(){
   const lines = cart.map(i=>{const p=PRODUCTOS.find(x=>x.id===i.id);return `• ${i.qty} x ${p.nombre}${i.color?" "+i.color:""}${i.talla?" (talla "+i.talla+")":""} – ${fmt(p.precio*i.qty)}`});
   const txt = `¡Qué onda, Llantas Lentas! 🤘 Quiero hacer un pedido${nombre?" (soy "+nombre+")":""}:\n${lines.join("\n")}\nTotal: ${fmt(sub+env)}\nPago: ${$("#payMethod").value}\nEntrega: CDMX`;
   $("#orderText").value = txt;
-  $("#waBtn").href = `https://wa.me/${TIENDA.whatsapp}?text=${encodeURIComponent(txt)}`;
+  $("#waBtn").href = waLink(txt);
 }
 function openCart(o){ $("#drawer").hidden = !o; $("#scrim").hidden = !o; if(o) $("#closeCart").focus(); }
 let tt; function toast(m){ const t=$("#toast"); t.textContent=m; t.hidden=false; clearTimeout(tt); tt=setTimeout(()=>t.hidden=true,2000); }
@@ -963,6 +963,11 @@ $("#copyBtn").onclick = ()=>{
   navigator.clipboard.writeText(ta.value).then(()=>toast("Pedido copiado")).catch(()=>{ ta.focus(); ta.select(); toast("Selecciona y copia el texto"); });
 };
 $("#waShow").textContent = waPretty(TIENDA.whatsapp);
+/* WhatsApp: en la página real se abre en la misma pestaña (funciona en el navegador de Instagram y en celulares); dentro de una vista previa se abre en pestaña nueva. */
+const waLink = txt => `https://wa.me/${TIENDA.whatsapp}?text=${encodeURIComponent(txt)}`;
+const inFrame = (()=>{ try{ return window.top!==window; }catch(e){ return true; } })();
+["#waBtn","#waContact"].forEach(sel=>{ const a=$(sel); if(!inFrame){ a.removeAttribute("target"); a.removeAttribute("rel"); } });
+$("#waContact").href = waLink("¡Qué onda, Llantas Lentas! 🤘 Quiero información.");
 $("#waNote").textContent = `Si WhatsApp no abre, copia el pedido y mándalo al ${waPretty(TIENDA.whatsapp)}.`;
 
 renderFilters(); renderGrid(); renderRiders(); renderCart();
