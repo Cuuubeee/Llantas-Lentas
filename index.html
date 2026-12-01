@@ -243,6 +243,13 @@ section{padding-block:76px}
 .size-table th,.size-table td{text-align:left;padding:6px 8px;border-bottom:1px solid #d4d4cc}
 .size-table th{font-size:.72rem;letter-spacing:.08em;text-transform:uppercase;color:var(--asfalto)}
 .tip{font-size:.85rem}
+.size-wrap{overflow-x:auto}
+.size-table td{white-space:nowrap}
+.size-table tr.on td{background:#ececdf}
+.size-table .in{color:var(--gris);font-size:.82em;margin-left:4px}
+.size-how{display:grid;grid-template-columns:170px 1fr;gap:14px;align-items:center;margin-top:6px}
+.size-svg{width:100%;height:auto;max-width:100%}
+@media (max-width:520px){.size-how{grid-template-columns:1fr}.size-svg{max-width:200px}}
 .grid.one .soon-card{min-height:0;flex-direction:row;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px 24px;padding:20px 24px}
 .grid.one .soon-card h3{font-size:2rem}
 .card .img{cursor:pointer;padding:0;width:100%}
@@ -724,7 +731,7 @@ const TIENDA = {
    imagenes:  ["img/foto1.webp", ...] -> tus fotos (la primera es la principal)
    linkPago:  "https://mpago.la/xxxx" -> link de pago de Mercado Pago; muestra el botón "COMPRAR YA" */
 const PRODUCTOS = [
-  {id:"chicken-line", nombre:"Playera Chicken Line", cat:"Playeras", precio:450, nota:"Precio de lanzamiento", tallas:["S","M","L","XL"], etiqueta:"Drop 01",
+  {id:"chicken-line", nombre:"Playera Chicken Line", cat:"Playeras", precio:450, nota:"Precio de lanzamiento", tallas:["CH","M","G","EG","EEG"], etiqueta:"Drop 01",
    desc:"Para los que hoy tocan chicken line y mañana sueltan frenos. Hecha para rodar, sudar y llenarse de polvo.",
    regalo:"Incluye 2 stickers del logo de regalo, uno de ellos tornasol.",
    /* Colores: cada uno con sus fotos. Si un color no tiene fotos, se ve un dibujo con "Foto en camino". */
@@ -735,7 +742,15 @@ const PRODUCTOS = [
    ],
    tela:"",        // ej. "Dry-fit 100% poliéster, transpirable"
    corte:"",       // ej. "Regular" u "Oversize"
-   medidas:null,   // ej. {S:{largo:68,ancho:48}, M:{largo:71,ancho:51}, L:{largo:74,ancho:54}, XL:{largo:77,ancho:57}}
+   /* Medidas de la playera extendida, en cm y pulgadas */
+   medidas:{
+     CH: {largo:68.6, largoIn:27, ancho:45.7, anchoIn:18},
+     M:  {largo:71.1, largoIn:28, ancho:50.8, anchoIn:20},
+     G:  {largo:73.7, largoIn:29, ancho:55.9, anchoIn:22},
+     EG: {largo:76.2, largoIn:30, ancho:61.0, anchoIn:24},
+     EEG:{largo:78.7, largoIn:31, ancho:66.0, anchoIn:26}
+   },
+   tolerancia:{largo:"±2.5 cm (±1\")", ancho:"±1.9 cm (±3/4\")"},
    linkPago:""}
 ];
 /* Tarjeta de "próximo drop" al final de la tienda (pon false para quitarla) */
@@ -777,6 +792,7 @@ function renderFilters(){
 function tallaDe(p){ return p.tallas ? (tallaSel[p.id]||p.tallas[1]||p.tallas[0]) : ""; }
 function colorDe(p){ return p.colores ? (p.colores.find(c=>c.id===colorSel[p.id]) || p.colores[0]) : null; }
 function fotosDe(p){ const c = colorDe(p); return c ? (c.imagenes||[]) : (p.imagenes || []); }
+const SIZE_SVG = `<svg class="size-svg" viewBox="0 0 250 150" role="img" aria-label="Dibujo de una playera: el ancho se mide de axila a axila y el largo del hombro al borde de abajo"><path d="M62 18 L84 10 Q95 22 106 10 L128 18 L162 38 L148 62 L132 52 L132 128 L58 128 L58 52 L42 62 L28 38 Z" fill="#F5F5F0" stroke="#0D0D0D" stroke-width="3" stroke-linejoin="round"/><line x1="58" y1="58" x2="132" y2="58" stroke="#0D0D0D" stroke-width="3"/><line x1="95" y1="16" x2="95" y2="128" stroke="#D92378" stroke-width="3"/><text x="170" y="64" font-family="Bebas Neue,Impact,sans-serif" font-size="18" fill="#0D0D0D">ANCHO</text><text x="100" y="146" font-family="Bebas Neue,Impact,sans-serif" font-size="18" fill="#D92378">LARGO</text></svg>`;
 function productHTML(p, modo){
   const fotos = fotosDe(p);
   const sel = Math.min(imgSel[p.id]||0, Math.max(fotos.length-1,0));
@@ -790,7 +806,10 @@ function productHTML(p, modo){
   const tallas = p.tallas ? `<div class="sizes" role="group" aria-label="Talla"><span class="label">Talla</span>${p.tallas.map(t=>`<button type="button" data-size="${t}" data-id="${p.id}" aria-pressed="${tallaDe(p)===t}">${t}</button>`).join("")}</div>` : "";
   const buy = p.linkPago ? `<a class="btn btn-dark" href="${p.linkPago}" target="_blank" rel="noopener">Comprar ya</a>` : "";
   const m = p.medidas;
-  const guia = m ? `<table class="size-table"><thead><tr><th>Talla</th><th>Largo (cm)</th><th>Ancho (cm)</th></tr></thead><tbody>${Object.entries(m).map(([t,v])=>`<tr><td>${t}</td><td>${v.largo}</td><td>${v.ancho}</td></tr>`).join("")}</tbody></table><p class="tip">Mide una playera que te quede bien, extendida: el ancho es de axila a axila.</p>`
+  const celda = (cm,inch)=>`${cm.toFixed(1)} cm <span class="in">${inch}"</span>`;
+  const guia = m ? `<div class="size-wrap"><table class="size-table"><thead><tr><th>Talla</th><th>Largo</th><th>Ancho</th></tr></thead><tbody>${Object.entries(m).map(([t,v])=>`<tr${tallaDe(p)===t?' class="on"':''}><td><b>${t}</b></td><td>${celda(v.largo,v.largoIn)}</td><td>${celda(v.ancho,v.anchoIn)}</td></tr>`).join("")}</tbody></table></div>
+    ${p.tolerancia?`<p class="tip"><b>Tolerancia:</b> largo ${p.tolerancia.largo} · ancho ${p.tolerancia.ancho}. Cada playera puede variar un poco.</p>`:""}
+    <div class="size-how">${SIZE_SVG}<p class="tip"><b>Cómo medir:</b> extiende una playera que te quede bien. El <b>ancho</b> va de axila a axila y el <b>largo</b> del hombro al borde de abajo. Compáralas con la tabla. Si estás entre dos tallas, la más grande te queda más holgada.</p></div>`
     : `<p>Estamos midiendo cada talla para publicar la guía. Mientras, mándanos DM con tu estatura y cómo te gusta que te quede, y te ayudamos a elegir, pana.</p>`;
   const tela = (p.tela||p.corte) ? `<details><summary>Tela y corte</summary><div class="dt">${p.tela?`<p><b>Tela:</b> ${p.tela}</p>`:""}${p.corte?`<p><b>Corte:</b> ${p.corte}</p>`:""}</div></details>` : "";
   return `<article class="feature ${modo||""}">
