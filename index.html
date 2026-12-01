@@ -228,6 +228,10 @@ section{padding-block:76px}
 .f-info h3{font-size:clamp(2.6rem,5vw,3.6rem)}
 .f-info .price{font-size:2.6rem}
 .f-info .desc{color:var(--gris);font-size:1rem}
+.made{border-left:4px solid var(--amarillo);background:#f1ecd6;padding:10px 12px;display:grid;gap:2px;color:var(--asfalto)}
+.made .label{color:var(--asfalto)}
+.made p{font-size:.92rem;color:var(--gris)}
+.made-note{border-left:3px solid var(--amarillo);padding-left:8px;color:var(--gris-claro)}
 .f-acts{display:flex;gap:12px;flex-wrap:wrap;margin-top:4px}
 .f-acts .btn-rosa{border-color:var(--asfalto);box-shadow:5px 5px 0 var(--asfalto)}
 .btn-dark{background:var(--asfalto);color:var(--hueso);border-color:var(--asfalto);box-shadow:5px 5px 0 var(--rosa)}
@@ -572,9 +576,9 @@ footer .mk{color:var(--hueso);font-size:1.15rem}
       <div class="sec-head"><div><span class="label">Así te llega</span><h2>Entregas y pagos</h2></div></div>
       <div class="cols">
         <div class="box">
-          <span class="status label">Disponible</span>
+          <span class="status soon label">Sobre pedido</span>
           <h3>Entrega en CDMX</h3>
-          <p>Santa Fe y alrededores. Cuadramos punto y hora por WhatsApp.</p>
+          <p>Cada playera se manda a hacer cuando haces tu pedido. Entregamos en Santa Fe y alrededores y cuadramos punto y hora por WhatsApp.</p>
         </div>
         <div class="box">
           <span class="status soon label">Muy pronto</span>
@@ -644,6 +648,7 @@ footer .mk{color:var(--hueso);font-size:1.15rem}
   <div class="totals" id="totals" hidden>
     <div class="line"><span>Subtotal</span><span id="subtotal"></span></div>
     <div class="line"><span>Entrega</span><span id="shipping"></span></div>
+    <p class="note made-note"><b>Sobre pedido:</b> <span id="madeTxt"></span></p>
     <div class="line grand"><span>TOTAL</span><span id="total"></span></div>
     <div><label for="custName">Tu nombre</label><input id="custName" autocomplete="name" placeholder="Ej. Ana López"></div>
     <div><label for="payMethod">¿Cómo quieres pagar?</label>
@@ -726,6 +731,7 @@ const TIENDA = {
   whatsapp: "525561048802",        // número con lada, sin + ni espacios (ej. 5215512345678)
   moneda: "MXN",
   costoEntrega: 0,                 // 0 = "Se acuerda por WhatsApp"
+  tiempoEntrega: "",               // ej. "7 a 10 días hábiles". Si está vacío, se dice que la fecha se confirma por WhatsApp
 };
 /* Cada producto puede llevar:
    imagenes:  ["img/foto1.webp", ...] -> tus fotos (la primera es la principal)
@@ -764,6 +770,7 @@ const RIDERS = [
 /* ============================================== */
 
 const $ = s => document.querySelector(s);
+const tiempoTxt = () => TIENDA.tiempoEntrega ? `Tiempo estimado: ${TIENDA.tiempoEntrega}, contados desde que confirmamos tu pedido.` : "Te confirmamos la fecha de entrega por WhatsApp al tomar tu pedido.";
 const fmt = n => new Intl.NumberFormat("es-MX",{style:"currency",currency:TIENDA.moneda,maximumFractionDigits:0}).format(n);
 const waPretty = n => "+" + n.replace(/^(\d{2})(\d)?(\d{2})(\d{4})(\d{4})$/, (m,a,b,c,d,e)=>`${a} ${b?b+" ":""}${c} ${d} ${e}`);
 
@@ -822,11 +829,12 @@ function productHTML(p, modo){
       ${p.regalo?`<p class="gift">${p.regalo}</p>`:""}
       ${colores}
       ${tallas}
+      <div class="made"><span class="label">Sobre pedido</span><p>Estamos creciendo, así que mandamos a hacer cada playera cuando haces tu pedido. ${tiempoTxt()}</p></div>
       <div class="f-acts"><button type="button" class="btn btn-rosa" data-add="${p.id}">Agregar al carrito</button>${buy}</div>
       <div class="f-more">
         <details><summary>Guía de tallas</summary><div class="dt">${guia}</div></details>
         ${tela}
-        <details><summary>Entrega y pago</summary><div class="dt"><p>Entrega en CDMX (Santa Fe y alrededores); cuadramos punto y hora por WhatsApp. Pagas con tarjeta o Mercado Pago, transferencia o efectivo al entregar.</p></div></details>
+        <details><summary>Entrega y pago</summary><div class="dt"><p><b>Entregas sobre pedido.</b> ${tiempoTxt()} Entrega en CDMX (Santa Fe y alrededores); cuadramos punto y hora por WhatsApp. Pagas con tarjeta o Mercado Pago, transferencia o efectivo al entregar.</p></div></details>
         <details><summary>Cambios</summary><div class="dt"><p>¿No te quedó? Te la cambiamos de talla dentro de los 15 días después de recibirla, sin uso y con etiqueta. <button type="button" class="linkish" data-legal="cambios">Ver política completa</button></p></div></details>
       </div>
     </div>
@@ -902,6 +910,7 @@ function renderCart(){
     <span class="qty"><button type="button" data-dec="${i.key}" aria-label="Quitar uno">−</button><span>${i.qty}</span><button type="button" data-inc="${i.key}" aria-label="Agregar uno">+</button></span>
   </div>`}).join("");
   const {sub,env} = sums();
+  $("#madeTxt").textContent = tiempoTxt();
   $("#subtotal").textContent = fmt(sub);
   $("#shipping").textContent = env?fmt(env):"Se acuerda por WhatsApp";
   $("#total").textContent = fmt(sub+env);
@@ -912,7 +921,7 @@ function updateOrder(){
   const {sub,env} = sums();
   const nombre = $("#custName").value.trim();
   const lines = cart.map(i=>{const p=PRODUCTOS.find(x=>x.id===i.id);return `• ${i.qty} x ${p.nombre}${i.color?" "+i.color:""}${i.talla?" (talla "+i.talla+")":""} – ${fmt(p.precio*i.qty)}`});
-  const txt = `¡Qué onda, Llantas Lentas! 🤘 Quiero hacer un pedido${nombre?" (soy "+nombre+")":""}:\n${lines.join("\n")}\nTotal: ${fmt(sub+env)}\nPago: ${$("#payMethod").value}\nEntrega: CDMX`;
+  const txt = `¡Qué onda, Llantas Lentas! 🤘 Quiero hacer un pedido${nombre?" (soy "+nombre+")":""}:\n${lines.join("\n")}\nTotal: ${fmt(sub+env)}\nPago: ${$("#payMethod").value}\nEntrega: CDMX (sobre pedido)`;
   $("#orderText").value = txt;
   $("#waBtn").href = waLink(txt);
 }
