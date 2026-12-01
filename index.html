@@ -231,6 +231,11 @@ section{padding-block:76px}
 .made{border-left:4px solid var(--amarillo);background:#f1ecd6;padding:10px 12px;display:grid;gap:2px;color:var(--asfalto)}
 .made .label{color:var(--asfalto)}
 .made p{font-size:.92rem;color:var(--gris)}
+.chk{display:flex;gap:10px;align-items:flex-start;font-size:.82rem;color:var(--gris-claro);line-height:1.4}
+.drawer .chk input{width:20px;height:20px;padding:0;border:0;margin-top:1px;flex:none;accent-color:var(--rosa);background:none}
+.chk .linkish{color:var(--hueso)}
+.prov{border-top:2px solid #d4d4cc;margin-top:6px;padding-top:6px}
+.prov h3{font-size:1.2rem;margin:4px 0}
 .pay-split{font-size:.92rem;color:var(--gris-claro)}
 .pay-split b{color:var(--hueso);font-variant-numeric:tabular-nums}
 .made-note{border-left:3px solid var(--amarillo);padding-left:8px;color:var(--gris-claro)}
@@ -650,7 +655,7 @@ footer .mk{color:var(--hueso);font-size:1.15rem}
   <div class="totals" id="totals" hidden>
     <div class="line"><span>Subtotal</span><span id="subtotal"></span></div>
     <div class="line"><span>Entrega</span><span id="shipping"></span></div>
-    <p class="note made-note"><b>Sobre pedido:</b> <span id="madeTxt"></span></p>
+    <p class="note made-note"><b>Sobre pedido:</b> <span id="madeTxt"></span> Cancela en las primeras 24 horas y te devolvemos el 100 %.</p>
     <div class="line grand"><span>TOTAL</span><span id="total"></span></div>
     <div class="line pay-split" id="splitAnt"><span>Anticipo (<span id="antPct"></span> %)</span><b id="antAmt"></b></div>
     <div class="line pay-split" id="splitRest"><span>Resto al entregar</span><b id="restAmt"></b></div>
@@ -662,6 +667,7 @@ footer .mk{color:var(--hueso);font-size:1.15rem}
         <option value="completo">Pago completo por adelantado (tarjeta o transferencia)</option>
       </select>
     </div>
+    <label class="chk" for="acepto"><input type="checkbox" id="acepto"><span>Leí la <button type="button" class="linkish" data-legal="cambios">política de cancelaciones y cambios</button> y el <button type="button" class="linkish" data-legal="privacidad">aviso de privacidad</button>.</span></label>
     <a class="btn btn-rosa btn-block" id="waBtn" href="#" target="_blank" rel="noopener">Pedir por WhatsApp</a>
     <textarea class="order-text" id="orderText" readonly aria-label="Texto del pedido"></textarea>
     <button class="btn btn-line btn-block" id="copyBtn" type="button">Copiar pedido</button>
@@ -675,8 +681,21 @@ footer .mk{color:var(--hueso);font-size:1.15rem}
   <div class="pm-box legal-box"><button class="x pm-x" id="legalClose" type="button" aria-label="Cerrar">✕</button>
     <section class="legal-doc" data-doc="cambios" hidden>
       <span class="label" style="color:var(--rosa)">Políticas</span>
-      <h2 id="legalTitle">Cambios y devoluciones</h2>
-      <p>Queremos que ruedes cómodo. Si tu playera no te quedó o llegó con algún detalle, lo arreglamos.</p>
+      <h2 id="legalTitle">Cancelaciones, cambios y devoluciones</h2>
+      <p>Queremos que ruedes cómodo. Como cada playera se manda a hacer, estas son las reglas claras de tu pedido.</p>
+      <h3>Cancelar tu pedido</h3>
+      <ul>
+        <li>Si cancelas dentro de las <b>primeras 24 horas</b> después de pagar tu anticipo, te devolvemos el <b>100 %</b> de lo que pagaste.</li>
+        <li>Pasadas las 24 horas, tu playera ya se mandó a hacer. El anticipo no se devuelve, pero queda como <b>saldo a favor por 60 días</b> para que lo uses en otra playera o en otra talla.</li>
+        <li>Para cancelar, escríbenos por WhatsApp o por DM. Así queda constancia.</li>
+      </ul>
+      <h3>Tu derecho a revocar la compra</h3>
+      <ul>
+        <li>Al comprar por internet, la Ley Federal de Protección al Consumidor te da <b>5 días hábiles después de recibir tu playera</b> para revocar tu compra sin responsabilidad.</li>
+        <li>Avísanos por WhatsApp o DM dentro de ese plazo y te devolvemos el <b>precio que pagaste</b> en un máximo de 10 días hábiles, por el mismo medio de pago.</li>
+        <li>La playera debe regresar sin uso, sin lavar y con su etiqueta. Si la entregamos en CDMX, la recogemos sin costo; en otros casos, el envío de regreso corre por tu cuenta.</li>
+        <li>Nada de lo que dice esta página limita los derechos que te da la ley.</li>
+      </ul>
       <h3>Cambios de talla</h3>
       <ul>
         <li>Tienes <b>15 días naturales</b> desde que recibes tu playera para pedir el cambio.</li>
@@ -684,23 +703,21 @@ footer .mk{color:var(--hueso);font-size:1.15rem}
         <li>Como cada playera se manda a hacer, <b>el cambio de talla tarda 10 días hábiles</b>, contados desde que confirmamos tu cambio. Ese plazo incluye la fabricación y el día de entrega.</li>
         <li>En CDMX (Santa Fe y alrededores) el cambio no tiene costo: cuadramos punto y hora por WhatsApp.</li>
       </ul>
-      <h3>Defectos</h3>
+      <h3>Defectos o producto distinto a lo ofrecido</h3>
       <ul>
-        <li>Si tu playera llega con un defecto de fábrica (estampado, costuras o tela), te la cambiamos sin costo. El cambio también tarda 10 días hábiles, con fabricación y entrega incluidas. Si no podemos reponerla, te devolvemos tu dinero.</li>
-        <li>Avísanos dentro de los 15 días con una foto del detalle.</li>
-      </ul>
-      <h3>Devoluciones de dinero</h3>
-      <ul>
-        <li>Solo devolvemos tu dinero si hay un defecto y no podemos reponer tu playera.</li>
-        <li>Te regresamos el pago por el mismo medio con el que pagaste, en un máximo de 10 días hábiles.</li>
+        <li>Si tu playera llega con un defecto de fábrica (estampado, costuras o tela) o no corresponde a lo que compraste, <b>tú eliges</b>: que te la repongamos o que te devolvamos tu dinero.</li>
+        <li>Es sin costo para ti. La reposición tarda 10 días hábiles, con fabricación y entrega incluidas.</li>
+        <li>Avísanos con una foto del detalle.</li>
       </ul>
       <h3>¿Cómo lo pido?</h3>
-      <p>Escríbenos por WhatsApp al <b class="wa-num"></b> o por DM en Instagram <b>@llantaslentas</b> con tu nombre, la playera y la talla que necesitas.</p>
+      <p>Escríbenos por WhatsApp al <b class="wa-num"></b> o por DM en Instagram <b>@llantaslentas</b> con tu nombre, tu pedido y lo que necesitas.</p>
+      <div class="prov" data-prov></div>
     </section>
     <section class="legal-doc" data-doc="privacidad" hidden>
       <span class="label" style="color:var(--rosa)">Políticas</span>
       <h2>Aviso de privacidad</h2>
-      <p><b>Llantas Lentas</b>, con domicilio en la Ciudad de México, es responsable del uso y protección de tus datos personales.</p>
+      <p><b>Llantas Lentas</b>, de la Ciudad de México, es responsable del uso y protección de tus datos personales.</p>
+      <div class="prov" data-prov></div>
       <h3>¿Qué datos usamos?</h3>
       <p>Nombre, número de WhatsApp o teléfono, punto o dirección de entrega, y los productos y tallas de tu pedido. <b>No pedimos ni guardamos datos de tarjeta</b>: los pagos con tarjeta los procesa Mercado Pago.</p>
       <h3>¿Para qué los usamos?</h3>
@@ -715,7 +732,7 @@ footer .mk{color:var(--hueso);font-size:1.15rem}
       <p>Puedes pedirnos acceder, corregir o borrar tus datos, u oponerte a que los usemos. Escríbenos por WhatsApp al <b class="wa-num"></b> o por DM en Instagram <b>@llantaslentas</b> y te respondemos en un máximo de 20 días hábiles.</p>
       <h3>Esta página</h3>
       <p>El carrito se guarda solo en tu navegador. No usamos cookies de rastreo ni publicidad. Tu pedido nos llega únicamente cuando tú lo mandas por WhatsApp.</p>
-      <p class="tip">Si cambiamos este aviso, lo publicaremos aquí. Última actualización: noviembre de 2026.</p>
+      <p class="tip">Si cambiamos este aviso, lo publicaremos aquí. Última actualización: diciembre de 2026.</p>
     </section>
   </div>
 </div>
@@ -736,6 +753,8 @@ const TIENDA = {
   moneda: "MXN",
   costoEntrega: 0,                 // 0 = "Se acuerda por WhatsApp"
   tiempoEntrega: "10 días hábiles", // tiempo en que mandamos a hacer la playera (entrega y cambios de talla)
+  /* Datos del proveedor (la ley pide mostrarlos antes de comprar). Llena los que tengas. */
+  proveedor: {nombre:"", domicilio:"", correo:""},
   anticipo: 50,                    // % de anticipo para mandar a hacer el pedido (0 = sin anticipo)
 };
 /* Cada producto puede llevar:
@@ -835,7 +854,7 @@ function productHTML(p, modo){
       ${p.regalo?`<p class="gift">${p.regalo}</p>`:""}
       ${colores}
       ${tallas}
-      <div class="made"><span class="label">Sobre pedido</span><p>Estamos creciendo, así que mandamos a hacer cada playera cuando haces tu pedido. ${tiempoTxt()}${TIENDA.anticipo?` Apartas con un anticipo del ${TIENDA.anticipo} % (${fmt(calcAnticipo(p.precio))}) y pagas el resto al entregar.`:""}</p></div>
+      <div class="made"><span class="label">Sobre pedido</span><p>Estamos creciendo, así que mandamos a hacer cada playera cuando haces tu pedido. ${tiempoTxt()}${TIENDA.anticipo?` Apartas con un anticipo del ${TIENDA.anticipo} % (${fmt(calcAnticipo(p.precio))}) y pagas el resto al entregar. Si cancelas en las primeras 24 horas, te devolvemos todo.`:""}</p></div>
       <div class="f-acts"><button type="button" class="btn btn-rosa" data-add="${p.id}">Agregar al carrito</button>${buy}</div>
       <div class="f-more">
         <details><summary>Guía de tallas</summary><div class="dt">${guia}</div></details>
@@ -934,7 +953,7 @@ function updateOrder(){
   const full = $("#payMethod").value==="completo", total = sub+env, ant = full ? total : calcAnticipo(total);
   const payLabel = $("#payMethod").selectedOptions[0].textContent;
   const payTxt = TIENDA.anticipo>0 ? `Pago: ${payLabel}\nAnticipo: ${fmt(ant)} · Resto al entregar: ${fmt(total-ant)}` : `Pago: ${payLabel}`;
-  const txt = `¡Qué onda, Llantas Lentas! 🤘 Quiero hacer un pedido${nombre?" (soy "+nombre+")":""}:\n${lines.join("\n")}\nTotal: ${fmt(total)}\n${payTxt}\nEntrega: CDMX (sobre pedido, ${TIENDA.tiempoEntrega||"fecha por confirmar"} con fabricación incluida)`;
+  const txt = `¡Qué onda, Llantas Lentas! 🤘 Quiero hacer un pedido${nombre?" (soy "+nombre+")":""}:\n${lines.join("\n")}\nTotal: ${fmt(total)}\n${payTxt}\nEntrega: CDMX (sobre pedido, ${TIENDA.tiempoEntrega||"fecha por confirmar"} con fabricación incluida)\nLeí y acepto la política de cancelaciones y el aviso de privacidad.`;
   $("#orderText").value = txt;
   $("#waBtn").href = waLink(txt);
 }
@@ -980,6 +999,7 @@ document.querySelectorAll(".wa-num").forEach(el=>el.textContent = waPretty(TIEND
 $("#pm").addEventListener("click", e=>{ if(e.target.id==="pm") closeProduct(); });
 $("#custName").addEventListener("input", updateOrder);
 $("#payMethod").addEventListener("change", renderCart);
+$("#waBtn").addEventListener("click", e=>{ if(!$("#acepto").checked){ e.preventDefault(); toast("Marca la casilla para continuar"); $("#acepto").focus(); } });
 $("#payBoxTxt").textContent = TIENDA.anticipo>0
   ? `Apartas con un anticipo del ${TIENDA.anticipo} % por tarjeta, Mercado Pago o transferencia. El resto lo pagas al entregar, en efectivo o por transferencia.`
   : "Tarjeta o Mercado Pago, transferencia, o efectivo al momento de la entrega.";
@@ -988,6 +1008,8 @@ $("#copyBtn").onclick = ()=>{
   navigator.clipboard.writeText(ta.value).then(()=>toast("Pedido copiado")).catch(()=>{ ta.focus(); ta.select(); toast("Selecciona y copia el texto"); });
 };
 $("#waShow").textContent = waPretty(TIENDA.whatsapp);
+{ const pv = TIENDA.proveedor||{}; const rows=[["Proveedor",pv.nombre],["Domicilio",pv.domicilio],["Correo",pv.correo],["WhatsApp",waPretty(TIENDA.whatsapp)]].filter(r=>r[1]);
+  document.querySelectorAll("[data-prov]").forEach(el=>{ el.innerHTML = `<h3>Datos del proveedor</h3><p>${rows.map(r=>`<b>${r[0]}:</b> ${r[1]}`).join(" · ")}</p>`; }); }
 /* WhatsApp: en la página real se abre en la misma pestaña (funciona en el navegador de Instagram y en celulares); dentro de una vista previa se abre en pestaña nueva. */
 const waLink = txt => `https://wa.me/${TIENDA.whatsapp}?text=${encodeURIComponent(txt)}`;
 const inFrame = (()=>{ try{ return window.top!==window; }catch(e){ return true; } })();
