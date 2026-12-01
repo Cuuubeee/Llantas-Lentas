@@ -231,6 +231,8 @@ section{padding-block:76px}
 .made{border-left:4px solid var(--amarillo);background:#f1ecd6;padding:10px 12px;display:grid;gap:2px;color:var(--asfalto)}
 .made .label{color:var(--asfalto)}
 .made p{font-size:.92rem;color:var(--gris)}
+.pay-split{font-size:.92rem;color:var(--gris-claro)}
+.pay-split b{color:var(--hueso);font-variant-numeric:tabular-nums}
 .made-note{border-left:3px solid var(--amarillo);padding-left:8px;color:var(--gris-claro)}
 .f-acts{display:flex;gap:12px;flex-wrap:wrap;margin-top:4px}
 .f-acts .btn-rosa{border-color:var(--asfalto);box-shadow:5px 5px 0 var(--asfalto)}
@@ -587,8 +589,8 @@ footer .mk{color:var(--hueso);font-size:1.15rem}
         </div>
         <div class="box">
           <span class="status label">Disponible</span>
-          <h3>Paga como quieras</h3>
-          <p>Tarjeta o Mercado Pago, transferencia, o efectivo al momento de la entrega.</p>
+          <h3>Anticipo y resto</h3>
+          <p id="payBoxTxt"></p>
         </div>
         <div class="box">
           <span class="status gift label">De regalo</span>
@@ -650,12 +652,14 @@ footer .mk{color:var(--hueso);font-size:1.15rem}
     <div class="line"><span>Entrega</span><span id="shipping"></span></div>
     <p class="note made-note"><b>Sobre pedido:</b> <span id="madeTxt"></span></p>
     <div class="line grand"><span>TOTAL</span><span id="total"></span></div>
+    <div class="line pay-split" id="splitAnt"><span>Anticipo (<span id="antPct"></span> %)</span><b id="antAmt"></b></div>
+    <div class="line pay-split" id="splitRest"><span>Resto al entregar</span><b id="restAmt"></b></div>
     <div><label for="custName">Tu nombre</label><input id="custName" autocomplete="name" placeholder="Ej. Ana López"></div>
     <div><label for="payMethod">¿Cómo quieres pagar?</label>
       <select id="payMethod">
-        <option>Tarjeta o Mercado Pago (te mandamos link de pago)</option>
-        <option>Transferencia</option>
-        <option>Efectivo en la entrega</option>
+        <option value="anticipo-tarjeta">Anticipo con tarjeta o Mercado Pago (te mandamos link de pago)</option>
+        <option value="anticipo-transferencia">Anticipo por transferencia</option>
+        <option value="completo">Pago completo por adelantado (tarjeta o transferencia)</option>
       </select>
     </div>
     <a class="btn btn-rosa btn-block" id="waBtn" href="#" target="_blank" rel="noopener">Pedir por WhatsApp</a>
@@ -677,17 +681,17 @@ footer .mk{color:var(--hueso);font-size:1.15rem}
       <ul>
         <li>Tienes <b>15 días naturales</b> desde que recibes tu playera para pedir el cambio.</li>
         <li>La playera debe estar <b>sin uso, sin lavar y con su etiqueta</b>.</li>
-        <li>El cambio depende de que haya la talla disponible. Si no hay, te ofrecemos otra talla o te devolvemos tu dinero.</li>
+        <li>Como cada playera se manda a hacer, <b>el cambio de talla tarda 10 días hábiles</b>, contados desde que confirmamos tu cambio.</li>
         <li>En CDMX (Santa Fe y alrededores) el cambio no tiene costo: cuadramos punto y hora por WhatsApp.</li>
       </ul>
       <h3>Defectos</h3>
       <ul>
-        <li>Si tu playera llega con un defecto de fábrica (estampado, costuras o tela), te la cambiamos sin costo. Si ya no hay piezas, te devolvemos tu dinero.</li>
+        <li>Si tu playera llega con un defecto de fábrica (estampado, costuras o tela), te la cambiamos sin costo. El cambio también tarda 10 días hábiles. Si no podemos reponerla, te devolvemos tu dinero.</li>
         <li>Avísanos dentro de los 15 días con una foto del detalle.</li>
       </ul>
       <h3>Devoluciones de dinero</h3>
       <ul>
-        <li>Solo devolvemos tu dinero si hay un defecto o si no tenemos la talla para el cambio.</li>
+        <li>Solo devolvemos tu dinero si hay un defecto y no podemos reponer tu playera.</li>
         <li>Te regresamos el pago por el mismo medio con el que pagaste, en un máximo de 10 días hábiles.</li>
       </ul>
       <h3>¿Cómo lo pido?</h3>
@@ -731,7 +735,8 @@ const TIENDA = {
   whatsapp: "525561048802",        // número con lada, sin + ni espacios (ej. 5215512345678)
   moneda: "MXN",
   costoEntrega: 0,                 // 0 = "Se acuerda por WhatsApp"
-  tiempoEntrega: "",               // ej. "7 a 10 días hábiles". Si está vacío, se dice que la fecha se confirma por WhatsApp
+  tiempoEntrega: "10 días hábiles", // tiempo en que mandamos a hacer la playera (entrega y cambios de talla)
+  anticipo: 50,                    // % de anticipo para mandar a hacer el pedido (0 = sin anticipo)
 };
 /* Cada producto puede llevar:
    imagenes:  ["img/foto1.webp", ...] -> tus fotos (la primera es la principal)
@@ -770,7 +775,8 @@ const RIDERS = [
 /* ============================================== */
 
 const $ = s => document.querySelector(s);
-const tiempoTxt = () => TIENDA.tiempoEntrega ? `Tiempo estimado: ${TIENDA.tiempoEntrega}, contados desde que confirmamos tu pedido.` : "Te confirmamos la fecha de entrega por WhatsApp al tomar tu pedido.";
+const tiempoTxt = () => TIENDA.tiempoEntrega ? `Tiempo estimado: ${TIENDA.tiempoEntrega}${TIENDA.anticipo?", contados desde que recibimos tu anticipo":", contados desde que confirmamos tu pedido"}.` : "Te confirmamos la fecha de entrega por WhatsApp al tomar tu pedido.";
+const calcAnticipo = total => TIENDA.anticipo ? Math.min(total, Math.ceil(total*TIENDA.anticipo/100)) : 0;
 const fmt = n => new Intl.NumberFormat("es-MX",{style:"currency",currency:TIENDA.moneda,maximumFractionDigits:0}).format(n);
 const waPretty = n => "+" + n.replace(/^(\d{2})(\d)?(\d{2})(\d{4})(\d{4})$/, (m,a,b,c,d,e)=>`${a} ${b?b+" ":""}${c} ${d} ${e}`);
 
@@ -829,13 +835,13 @@ function productHTML(p, modo){
       ${p.regalo?`<p class="gift">${p.regalo}</p>`:""}
       ${colores}
       ${tallas}
-      <div class="made"><span class="label">Sobre pedido</span><p>Estamos creciendo, así que mandamos a hacer cada playera cuando haces tu pedido. ${tiempoTxt()}</p></div>
+      <div class="made"><span class="label">Sobre pedido</span><p>Estamos creciendo, así que mandamos a hacer cada playera cuando haces tu pedido. ${tiempoTxt()}${TIENDA.anticipo?` Apartas con un anticipo del ${TIENDA.anticipo} % (${fmt(calcAnticipo(p.precio))}) y pagas el resto al entregar.`:""}</p></div>
       <div class="f-acts"><button type="button" class="btn btn-rosa" data-add="${p.id}">Agregar al carrito</button>${buy}</div>
       <div class="f-more">
         <details><summary>Guía de tallas</summary><div class="dt">${guia}</div></details>
         ${tela}
-        <details><summary>Entrega y pago</summary><div class="dt"><p><b>Entregas sobre pedido.</b> ${tiempoTxt()} Entrega en CDMX (Santa Fe y alrededores); cuadramos punto y hora por WhatsApp. Pagas con tarjeta o Mercado Pago, transferencia o efectivo al entregar.</p></div></details>
-        <details><summary>Cambios</summary><div class="dt"><p>¿No te quedó? Te la cambiamos de talla dentro de los 15 días después de recibirla, sin uso y con etiqueta. <button type="button" class="linkish" data-legal="cambios">Ver política completa</button></p></div></details>
+        <details><summary>Entrega y pago</summary><div class="dt"><p><b>Entregas sobre pedido.</b> ${tiempoTxt()} Entrega en CDMX (Santa Fe y alrededores); cuadramos punto y hora por WhatsApp.</p><p>${TIENDA.anticipo?`<b>Anticipo del ${TIENDA.anticipo} %</b> con tarjeta, Mercado Pago o transferencia para mandar a hacer tu playera. El resto lo pagas al entregar, en efectivo o por transferencia.`:"Pagas con tarjeta o Mercado Pago, transferencia o efectivo al entregar."}</p></div></details>
+        <details><summary>Cambios</summary><div class="dt"><p>¿No te quedó? Te la cambiamos de talla dentro de los 15 días después de recibirla, sin uso y con etiqueta. Como la mandamos a hacer, el cambio tarda ${TIENDA.tiempoEntrega||"unos días"}. <button type="button" class="linkish" data-legal="cambios">Ver política completa</button></p></div></details>
       </div>
     </div>
   </article>`;
@@ -914,6 +920,10 @@ function renderCart(){
   $("#subtotal").textContent = fmt(sub);
   $("#shipping").textContent = env?fmt(env):"Se acuerda por WhatsApp";
   $("#total").textContent = fmt(sub+env);
+  { const full = $("#payMethod").value==="completo"; const ant = full ? sub+env : calcAnticipo(sub+env);
+    const show = TIENDA.anticipo>0;
+    $("#splitAnt").hidden = !show; $("#splitRest").hidden = !show;
+    $("#antPct").textContent = full ? 100 : TIENDA.anticipo; $("#antAmt").textContent = fmt(ant); $("#restAmt").textContent = fmt(sub+env-ant); }
   $("#totals").hidden = false;
   updateOrder();
 }
@@ -921,7 +931,10 @@ function updateOrder(){
   const {sub,env} = sums();
   const nombre = $("#custName").value.trim();
   const lines = cart.map(i=>{const p=PRODUCTOS.find(x=>x.id===i.id);return `• ${i.qty} x ${p.nombre}${i.color?" "+i.color:""}${i.talla?" (talla "+i.talla+")":""} – ${fmt(p.precio*i.qty)}`});
-  const txt = `¡Qué onda, Llantas Lentas! 🤘 Quiero hacer un pedido${nombre?" (soy "+nombre+")":""}:\n${lines.join("\n")}\nTotal: ${fmt(sub+env)}\nPago: ${$("#payMethod").value}\nEntrega: CDMX (sobre pedido)`;
+  const full = $("#payMethod").value==="completo", total = sub+env, ant = full ? total : calcAnticipo(total);
+  const payLabel = $("#payMethod").selectedOptions[0].textContent;
+  const payTxt = TIENDA.anticipo>0 ? `Pago: ${payLabel}\nAnticipo: ${fmt(ant)} · Resto al entregar: ${fmt(total-ant)}` : `Pago: ${payLabel}`;
+  const txt = `¡Qué onda, Llantas Lentas! 🤘 Quiero hacer un pedido${nombre?" (soy "+nombre+")":""}:\n${lines.join("\n")}\nTotal: ${fmt(total)}\n${payTxt}\nEntrega: CDMX (sobre pedido, ${TIENDA.tiempoEntrega||"fecha por confirmar"})`;
   $("#orderText").value = txt;
   $("#waBtn").href = waLink(txt);
 }
@@ -966,7 +979,10 @@ $("#legal").addEventListener("click", e=>{ if(e.target.id==="legal") closeLegal(
 document.querySelectorAll(".wa-num").forEach(el=>el.textContent = waPretty(TIENDA.whatsapp));
 $("#pm").addEventListener("click", e=>{ if(e.target.id==="pm") closeProduct(); });
 $("#custName").addEventListener("input", updateOrder);
-$("#payMethod").addEventListener("change", updateOrder);
+$("#payMethod").addEventListener("change", renderCart);
+$("#payBoxTxt").textContent = TIENDA.anticipo>0
+  ? `Apartas con un anticipo del ${TIENDA.anticipo} % por tarjeta, Mercado Pago o transferencia. El resto lo pagas al entregar, en efectivo o por transferencia.`
+  : "Tarjeta o Mercado Pago, transferencia, o efectivo al momento de la entrega.";
 $("#copyBtn").onclick = ()=>{
   const ta=$("#orderText");
   navigator.clipboard.writeText(ta.value).then(()=>toast("Pedido copiado")).catch(()=>{ ta.focus(); ta.select(); toast("Selecciona y copia el texto"); });
