@@ -243,6 +243,7 @@ section{padding-block:76px}
 .chk{display:flex;gap:10px;align-items:flex-start;font-size:.82rem;color:var(--gris-claro);line-height:1.4}
 .drawer .chk input{width:20px;height:20px;padding:0;border:0;margin-top:1px;flex:none;accent-color:var(--rosa);background:none}
 .chk .linkish{color:var(--hueso)}
+#mailShow{text-transform:none;letter-spacing:.02em}
 .prov{border-top:2px solid #d4d4cc;margin-top:6px;padding-top:6px}
 .prov h3{font-size:1.2rem;margin:4px 0}
 .pay-split{font-size:.92rem;color:var(--gris-claro)}
@@ -464,7 +465,7 @@ footer .mk{color:var(--hueso);font-size:1.15rem}
   <img class="hero-bg" src="img/hero-salto.webp" alt="" width="1920" height="1080">
   <div class="wrap">
     <div>
-      <span class="kicker label">MTB Enduro &amp; Downhill · Marca mexicana</span>
+      <span class="kicker label">MTB Enduro &amp; Downhill · Hecho en México</span>
       <h1>Lento pero <span class="mk">fino</span></h1>
       <p class="lead">Ropa de MTB ilustrada a mano en CDMX. Aquí celebramos igual tu primer bunny hop que el mejor tiempo de la pista. 🤘</p>
       <div class="ctas">
@@ -482,8 +483,8 @@ footer .mk{color:var(--hueso);font-size:1.15rem}
 
 <div class="ticker" aria-hidden="true">
   <div class="track">
-    <span>Lento hoy, a tope mañana</span><span>Al tiro en la bajada</span><span>Puro flow de cerro</span><span>Trazando duro</span><span>Nunca ruedas solo</span><span>Marca mexicana</span>
-    <span>Lento hoy, a tope mañana</span><span>Al tiro en la bajada</span><span>Puro flow de cerro</span><span>Trazando duro</span><span>Nunca ruedas solo</span><span>Marca mexicana</span>
+    <span>Lento hoy, a tope mañana</span><span>Al tiro en la bajada</span><span>Puro flow de cerro</span><span>Trazando duro</span><span>Nunca ruedas solo</span><span>Hecho en México</span>
+    <span>Lento hoy, a tope mañana</span><span>Al tiro en la bajada</span><span>Puro flow de cerro</span><span>Trazando duro</span><span>Nunca ruedas solo</span><span>Hecho en México</span>
   </div>
 </div>
 
@@ -607,7 +608,7 @@ footer .mk{color:var(--hueso);font-size:1.15rem}
         <div class="box">
           <span class="status soon label">Sobre pedido</span>
           <h3>Entrega en CDMX</h3>
-          <p>Cada playera se manda a hacer cuando haces tu pedido. Entregamos en Santa Fe y alrededores y cuadramos punto y hora por WhatsApp.</p>
+          <p>Cada playera se manda a hacer cuando haces tu pedido. Entregamos en Santa Fe y alrededores y cuadramos punto y hora por WhatsApp. Por ahora, la entrega va incluida en el precio.</p>
         </div>
         <div class="box">
           <span class="status soon label">Muy pronto</span>
@@ -643,6 +644,7 @@ footer .mk{color:var(--hueso);font-size:1.15rem}
           <span class="badge label">100% mexicana</span>
           <span class="badge label">Dibujado a mano</span>
           <span class="badge label">Diseñado en CDMX</span>
+          <span class="badge label">Hecho en México</span>
         </div>
       </div>
     </div>
@@ -656,6 +658,7 @@ footer .mk{color:var(--hueso);font-size:1.15rem}
         <a href="https://www.tiktok.com/@llantaslentas" target="_blank" rel="noopener"><span>TikTok</span><span class="label">@llantaslentas</span></a>
         <a href="https://www.youtube.com/@Llantaslentas" target="_blank" rel="noopener"><span>YouTube</span><span class="label">@Llantaslentas</span></a>
         <a id="waContact" href="#" target="_blank" rel="noopener"><span>WhatsApp</span><span class="label" id="waShow"></span></a>
+        <a id="mailContact" href="#"><span>Correo</span><span class="label" id="mailShow"></span></a>
       </div>
     </div>
   </section>
@@ -711,7 +714,7 @@ footer .mk{color:var(--hueso);font-size:1.15rem}
       <ul>
         <li>Si cancelas dentro de las <b>primeras 24 horas</b> después de pagar tu anticipo, te devolvemos el <b>100 %</b> de lo que pagaste.</li>
         <li>Pasadas las 24 horas, tu playera ya está en fabricación. Te ofrecemos conservar tu anticipo como <b>saldo a favor por 60 días</b>, para usarlo en otra playera o en otra talla. Si prefieres otra solución, escríbenos y la revisamos contigo.</li>
-        <li>Para cancelar, escríbenos por WhatsApp o por DM. Así queda constancia.</li>
+        <li>Para cancelar, escríbenos por WhatsApp, por DM o por correo. Así queda constancia.</li>
         <li>Esto no limita tus derechos como consumidor, que se explican más abajo.</li>
       </ul>
       <h3>Tu derecho a revocar la compra</h3>
@@ -735,7 +738,7 @@ footer .mk{color:var(--hueso);font-size:1.15rem}
         <li>Avísanos con una foto del detalle.</li>
       </ul>
       <h3>¿Cómo lo pido?</h3>
-      <p>Escríbenos por WhatsApp al <b class="wa-num"></b> o por DM en Instagram <b>@llantaslentas</b> con tu nombre, tu pedido y lo que necesitas.</p>
+      <p>Escríbenos por WhatsApp al <b class="wa-num"></b>, por DM en Instagram <b>@llantaslentas</b> o al correo <b class="mail-addr"></b>, con tu nombre, tu pedido y lo que necesitas.</p>
       <div class="prov" data-prov></div>
     </section>
     <section class="legal-doc" data-doc="privacidad" hidden>
@@ -754,7 +757,7 @@ footer .mk{color:var(--hueso);font-size:1.15rem}
       <h3>¿Con quién los compartimos?</h3>
       <p>No vendemos ni rentamos tus datos. Solo los compartimos cuando es necesario para tu pedido: con Mercado Pago para procesar el pago o con la paquetería cuando hagamos envíos.</p>
       <h3>Tus derechos</h3>
-      <p>Puedes pedirnos acceder, corregir o borrar tus datos, u oponerte a que los usemos. Escríbenos por WhatsApp al <b class="wa-num"></b> o por DM en Instagram <b>@llantaslentas</b> y te respondemos en un máximo de 20 días hábiles.</p>
+      <p>Puedes pedirnos acceder, corregir o borrar tus datos, u oponerte a que los usemos. Escríbenos por WhatsApp al <b class="wa-num"></b>, por DM en Instagram <b>@llantaslentas</b> o al correo <b class="mail-addr"></b>, y te respondemos en un máximo de 20 días hábiles.</p>
       <h3>Esta página</h3>
       <p>El carrito se guarda solo en tu navegador. No usamos cookies de rastreo ni publicidad. Para mostrar las letras de la página usamos Google Fonts, que puede recibir tu dirección IP. Tu pedido nos llega únicamente cuando tú lo mandas por WhatsApp.</p>
       <p class="tip">Si cambiamos este aviso, lo publicaremos aquí. Última actualización: diciembre de 2026.</p>
@@ -776,10 +779,10 @@ footer .mk{color:var(--hueso);font-size:1.15rem}
 const TIENDA = {
   whatsapp: "525561048802",        // número con lada, sin + ni espacios (ej. 5215512345678)
   moneda: "MXN",
-  costoEntrega: 0,                 // 0 = "Se confirma antes de pagar" (cámbialo por el costo real cuando lo definan)
+  costoEntrega: 0,                 // 0 = "Incluida en el precio" (por ahora). Si después cobran envío, pon aquí el costo en pesos
   tiempoEntrega: "10 días hábiles", // tiempo en que mandamos a hacer la playera (entrega y cambios de talla)
   /* Datos del proveedor (la ley pide mostrarlos antes de comprar). Llena los que tengas. */
-  proveedor: {nombre:"", domicilio:"", correo:""},
+  proveedor: {nombre:"Felipe Aldair Sánchez Reyes", domicilio:"La Pila, Cuajimalpa de Morelos, Ciudad de México", correo:"llantaslentas@gmail.com"},
   anticipo: 50,                    // % de anticipo para mandar a hacer el pedido (0 = sin anticipo)
 };
 /* Cada producto puede llevar:
@@ -995,7 +998,7 @@ function renderCart(){
   const {sub,env} = sums();
   $("#madeTxt").textContent = tiempoTxt();
   $("#subtotal").textContent = fmt(sub);
-  $("#shipping").textContent = env?fmt(env):"Se confirma antes de pagar";
+  $("#shipping").textContent = env?fmt(env):"Incluida en el precio";
   $("#total").textContent = fmt(sub+env);
   { const full = $("#payMethod").value==="completo"; const ant = full ? sub+env : calcAnticipo(sub+env);
     const show = TIENDA.anticipo>0;
@@ -1011,7 +1014,7 @@ function updateOrder(){
   const full = $("#payMethod").value==="completo", total = sub+env, ant = full ? total : calcAnticipo(total);
   const payLabel = $("#payMethod").selectedOptions[0].textContent;
   const payTxt = TIENDA.anticipo>0 ? `Pago: ${payLabel}\nAnticipo: ${fmt(ant)} · Resto al entregar: ${fmt(total-ant)}` : `Pago: ${payLabel}`;
-  const txt = `¡Qué onda, Llantas Lentas! 🤘 Quiero hacer un pedido${nombre?" (soy "+nombre+")":""}:\n${lines.join("\n")}\nTotal: ${fmt(total)}\n${payTxt}\nEntrega: CDMX (sobre pedido, ${TIENDA.tiempoEntrega||"fecha por confirmar"} con fabricación incluida)\nLeí y acepto la política de cancelaciones y el aviso de privacidad.`;
+  const txt = `¡Qué onda, Llantas Lentas! 🤘 Quiero hacer un pedido${nombre?" (soy "+nombre+")":""}:\n${lines.join("\n")}\nTotal: ${fmt(total)}\n${payTxt}\nEntrega: CDMX, incluida en el precio (sobre pedido, ${TIENDA.tiempoEntrega||"fecha por confirmar"} con fabricación incluida)\nLeí y acepto la política de cancelaciones y el aviso de privacidad.`;
   $("#orderText").value = txt;
   $("#waBtn").href = waLink(txt);
 }
@@ -1067,6 +1070,7 @@ $("#copyBtn").onclick = ()=>{
 };
 $("#waShow").textContent = waPretty(TIENDA.whatsapp);
 { const pv = TIENDA.proveedor||{}; const rows=[["Proveedor",pv.nombre],["Domicilio",pv.domicilio],["Correo",pv.correo],["WhatsApp",waPretty(TIENDA.whatsapp)]].filter(r=>r[1]);
+  { const m=(TIENDA.proveedor||{}).correo||""; if(m){ $("#mailShow").textContent=m; $("#mailContact").href="mailto:"+m; } else { $("#mailContact").hidden=true; } document.querySelectorAll(".mail-addr").forEach(e=>e.textContent=m); }
   document.querySelectorAll("[data-prov]").forEach(el=>{ el.innerHTML = `<h3>Datos del proveedor</h3><p>${rows.map(r=>`<b>${r[0]}:</b> ${r[1]}`).join(" · ")}</p>`; }); }
 /* WhatsApp: en la página real se abre en la misma pestaña (funciona en el navegador de Instagram y en celulares); dentro de una vista previa se abre en pestaña nueva. */
 const waLink = txt => `https://wa.me/${TIENDA.whatsapp}?text=${encodeURIComponent(txt)}`;
