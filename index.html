@@ -216,6 +216,13 @@ section{padding-block:76px}
 .feature{display:grid;grid-template-columns:1.05fr .95fr;gap:40px;align-items:start;background:var(--hueso);color:var(--asfalto);border:3px solid var(--asfalto);box-shadow:8px 8px 0 var(--asfalto);padding:24px}
 .feature.in-modal{border:0;box-shadow:none;padding:0}
 .f-media{display:grid;gap:12px;min-width:0}
+.paynow{border:2px dashed var(--asfalto);padding:12px 14px;display:grid;gap:8px}
+.paynow .label{color:var(--gris)}
+.pay-btns{display:flex;gap:10px;flex-wrap:wrap}
+.pay-btns .btn{font-size:1.15rem;padding:7px 16px 5px}
+.paynow p{font-size:.82rem;color:var(--gris);line-height:1.45}
+.paynow p a{color:var(--asfalto);font-weight:700}
+.paynow a.btn{color:var(--hueso)}
 .photo-note{font-size:.78rem;color:var(--gris);line-height:1.4}
 .care{margin:0;padding-left:20px;display:grid;gap:3px}
 .f-main{position:relative;display:block;width:100%;padding:0;border:3px solid var(--asfalto);background:var(--asfalto);aspect-ratio:4/5;max-width:100%;overflow:hidden;cursor:zoom-in}
@@ -777,7 +784,8 @@ const TIENDA = {
 };
 /* Cada producto puede llevar:
    imagenes:  ["img/foto1.webp", ...] -> tus fotos (la primera es la principal)
-   linkPago:  "https://mpago.la/xxxx" -> link de pago de Mercado Pago; muestra el botón "COMPRAR YA" */
+   pago: links de pago de Mercado Pago de monto fijo, para 1 playera. Solo se muestran si el monto coincide con el precio actual:
+         {anticipo:{url:"https://mpago.la/…", monto:225}, completo:{url:"https://mpago.la/…", monto:450}} */
 const PRODUCTOS = [
   {id:"chicken-line", nombre:"Playera Chicken Line", cat:"Playeras", precio:450, nota:"Precio Drop 01", tallas:["CH","M","G","EG","EEG"], etiqueta:"Drop 01",
    desc:"Para los que hoy tocan chicken line y mañana sueltan frenos. Hecha para rodar, sudar y llenarse de polvo.",
@@ -808,7 +816,10 @@ const PRODUCTOS = [
      EEG:{largo:78.7, largoIn:31, ancho:66.0, anchoIn:26}
    },
    tolerancia:{largo:"±2.5 cm (±1\")", ancho:"±1.9 cm (±3/4\")"},
-   linkPago:""}
+   pago:{
+     anticipo:{url:"https://mpago.la/1kbjBo4", monto:225},
+     completo:{url:"https://mpago.la/2yuHQQj", monto:450}
+   }}
 ];
 /* Marcas que colaboran: agrega una por línea. Mientras la lista esté vacía, la tira no se muestra.
    logo: "img/marca-nombre.svg" (fondo transparente, de preferencia en una sola tinta)   url: sitio o Instagram de la marca (opcional)
@@ -869,7 +880,12 @@ function productHTML(p, modo){
   const colores = p.colores ? `<div class="swatches" role="group" aria-label="Color"><span class="label">Color: <b>${col.nombre}</b></span><div class="sw-row">${p.colores.map(c=>`<button type="button" class="sw" data-color="${c.id}" data-id="${p.id}" aria-pressed="${c.id===col.id}" aria-label="${c.nombre}" title="${c.nombre}" style="--sw:${c.hex}"></button>`).join("")}</div></div>` : "";
   const thumbs = fotos.length>1 ? `<div class="thumbs" role="group" aria-label="Fotos">${fotos.map((f,i)=>`<button type="button" data-img="${i}" data-id="${p.id}" aria-pressed="${i===sel}" aria-label="Ver foto ${i+1}"><img src="${f}" alt="" loading="lazy"></button>`).join("")}</div>` : "";
   const tallas = p.tallas ? `<div class="sizes" role="group" aria-label="Talla"><span class="label">Talla</span>${p.tallas.map(t=>`<button type="button" data-size="${t}" data-id="${p.id}" aria-pressed="${tallaDe(p)===t}">${t}</button>`).join("")}</div>` : "";
-  const buy = p.linkPago ? `<a class="btn btn-dark" href="${p.linkPago}" target="_blank" rel="noopener">Comprar ya</a>` : "";
+  const pg = p.pago;
+  const pagoOk = pg && pg.completo && pg.anticipo && pg.completo.monto===p.precio && pg.anticipo.monto===calcAnticipo(p.precio) && TIENDA.anticipo>0;
+  const waPago = pagoOk ? waLink(`¡Qué onda, Llantas Lentas! 🤘 Ya hice mi pago en línea de 1 ${p.nombre}${colorDe(p)?" "+colorDe(p).nombre:""}${tallaDe(p)?", talla "+tallaDe(p):""}. Te mando mi nombre y el comprobante.`) : "";
+  const pagarEnLinea = pagoOk ? `<div class="paynow"><span class="label">Pagar en línea · 1 playera</span>
+      <div class="pay-btns"><a class="btn btn-dark" href="${pg.anticipo.url}" target="_blank" rel="noopener">Apartar con ${fmt(pg.anticipo.monto)}</a><a class="btn btn-dark" href="${pg.completo.url}" target="_blank" rel="noopener">Pagar ${fmt(pg.completo.monto)}</a></div>
+      <p>Pagas seguro con Mercado Pago. <b>Después, mándanos tu talla y color</b> por <a href="${waPago}" target="_blank" rel="noopener">WhatsApp</a>. Al pagar aceptas la <button type="button" class="linkish" data-legal="cambios">política de cancelaciones</button> y el <button type="button" class="linkish" data-legal="privacidad">aviso de privacidad</button>. Para 2 o más playeras, pide tu link por el carrito.</p></div>` : "";
   const m = p.medidas;
   const celda = (cm,inch)=>`${cm.toFixed(1)} cm <span class="in">${inch}"</span>`;
   const guia = m ? `<div class="size-wrap"><table class="size-table"><thead><tr><th>Talla</th><th>Largo</th><th>Ancho</th></tr></thead><tbody>${Object.entries(m).map(([t,v])=>`<tr${tallaDe(p)===t?' class="on"':''}><td><b>${t}</b></td><td>${celda(v.largo,v.largoIn)}</td><td>${celda(v.ancho,v.anchoIn)}</td></tr>`).join("")}</tbody></table></div>
@@ -888,7 +904,8 @@ function productHTML(p, modo){
       ${colores}
       ${tallas}
       <div class="made"><span class="label">Sobre pedido</span><p>Estamos creciendo, así que mandamos a hacer cada playera cuando haces tu pedido. ${tiempoTxt()}${TIENDA.anticipo?` Apartas con un anticipo del ${TIENDA.anticipo} % (${fmt(calcAnticipo(p.precio))}) y pagas el resto al entregar. Si cancelas en las primeras 24 horas, te devolvemos todo.`:""}</p></div>
-      <div class="f-acts"><button type="button" class="btn btn-rosa" data-add="${p.id}">Agregar al carrito</button>${buy}</div>
+      <div class="f-acts"><button type="button" class="btn btn-rosa" data-add="${p.id}">Agregar al carrito</button></div>
+      ${pagarEnLinea}
       <div class="f-more">
         <details><summary>Guía de tallas</summary><div class="dt">${guia}</div></details>
         ${tela}
