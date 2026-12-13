@@ -814,9 +814,9 @@ const PRODUCTOS = [
    regalo:"Incluye 2 stickers de regalo.",
    /* Colores: cada uno con sus fotos. Si un color no tiene fotos, se ve un dibujo con "Foto en camino". */
    colores:[
-     {id:"negro",  nombre:"Negro",  hex:"#0D0D0D", ia:3, imagenes:["img/negra-espalda.webp","img/negra-frente.webp","img/negra-detalle.webp","img/chicken-frente.webp"]},
-     {id:"blanco", nombre:"Blanco", hex:"#F5F5F0", ia:3, imagenes:["img/blanca-espalda.webp","img/blanca-frente.webp","img/blanca-detalle.webp"]},
-     {id:"verde",  nombre:"Verde",  hex:"#1F7A4A", ia:3, imagenes:["img/verde-espalda.webp","img/verde-frente.webp","img/verde-detalle.webp"]}
+     {id:"negro",  nombre:"Negro",  hex:"#0D0D0D", ia:[1,2,3], imagenes:["img/chicken-frente.webp","img/negra-espalda.webp","img/negra-frente.webp","img/negra-detalle.webp"]},
+     {id:"blanco", nombre:"Blanco", hex:"#F5F5F0", ia:[0,1,2], imagenes:["img/blanca-espalda.webp","img/blanca-frente.webp","img/blanca-detalle.webp"]},
+     {id:"verde",  nombre:"Verde",  hex:"#1F7A4A", ia:[0,1,2], imagenes:["img/verde-espalda.webp","img/verde-frente.webp","img/verde-detalle.webp"]}
    ],
    /* Datos de la etiqueta de la prenda */
    tela:"100 % poliéster",
@@ -916,7 +916,7 @@ function productHTML(p, modo){
     : `<p>Estamos midiendo cada talla para publicar la guía. Mientras, mándanos DM con tu estatura y cómo te gusta que te quede, y te ayudamos a elegir, pana.</p>`;
   const tela = (p.tela||p.corte||p.cuidados) ? `<details><summary>Tela y cuidados</summary><div class="dt">${p.tela?`<p><b>Tela:</b> ${p.tela}</p>`:""}${p.corte?`<p><b>Corte:</b> ${p.corte}</p>`:""}${p.cuidados?`<p><b>Cuidados:</b></p><ul class="care">${p.cuidados.map(c=>`<li>${c}</li>`).join("")}</ul>`:""}</div></details>` : "";
   return `<article class="feature ${modo||""}">
-    <div class="f-media">${main}${thumbs}${fotos.length&&colorDe(p)&&sel<(colorDe(p).ia||0)?'<p class="photo-note">Fotos de estudio hechas con IA a partir de la playera real. El estampado es el original y el tono puede variar un poco según tu pantalla.</p>':""}</div>
+    <div class="f-media">${main}${thumbs}${fotos.length&&colorDe(p)&&(colorDe(p).ia||[]).includes(sel)?'<p class="photo-note">Fotos de estudio hechas con IA a partir de la playera real. El estampado es el original y el tono puede variar un poco según tu pantalla.</p>':""}</div>
     <div class="f-info">
       ${p.nota?`<span class="launch label">${p.nota}</span>`:""}
       <h3>${p.nombre}</h3>
