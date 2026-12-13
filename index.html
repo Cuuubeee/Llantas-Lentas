@@ -216,6 +216,8 @@ section{padding-block:76px}
 .feature{display:grid;grid-template-columns:1.05fr .95fr;gap:40px;align-items:start;background:var(--hueso);color:var(--asfalto);border:3px solid var(--asfalto);box-shadow:8px 8px 0 var(--asfalto);padding:24px}
 .feature.in-modal{border:0;box-shadow:none;padding:0}
 .f-media{display:grid;gap:12px;min-width:0}
+.photo-note{font-size:.78rem;color:var(--gris);line-height:1.4}
+.care{margin:0;padding-left:20px;display:grid;gap:3px}
 .f-main{position:relative;display:block;width:100%;padding:0;border:3px solid var(--asfalto);background:var(--asfalto);aspect-ratio:4/5;max-width:100%;overflow:hidden;cursor:zoom-in}
 .f-main img{width:100%;height:100%;object-fit:cover;display:block;transition:transform .4s}
 .f-main:hover img{transform:scale(1.03)}
@@ -782,11 +784,20 @@ const PRODUCTOS = [
    /* Colores: cada uno con sus fotos. Si un color no tiene fotos, se ve un dibujo con "Foto en camino". */
    colores:[
      {id:"negro",  nombre:"Negro",  hex:"#0D0D0D", imagenes:["img/chicken-espalda.webp","img/chicken-collage.webp","img/chicken-bosque.webp","img/chicken-frente.webp"]},
-     {id:"blanco", nombre:"Blanco", hex:"#F5F5F0", imagenes:[]},
-     {id:"verde",  nombre:"Verde",  hex:"#1E5631", imagenes:[]}
+     {id:"blanco", nombre:"Blanco", hex:"#F5F5F0", imagenes:["img/blanca-espalda.webp","img/blanca-frente.webp","img/blanca-detalle.webp"]},
+     {id:"verde",  nombre:"Verde",  hex:"#1F7A4A", imagenes:["img/verde-espalda.webp","img/verde-frente.webp","img/verde-detalle.webp"]}
    ],
-   tela:"",        // ej. "Dry-fit 100% poliéster, transpirable"
-   corte:"",       // ej. "Regular" u "Oversize"
+   /* Datos de la etiqueta de la prenda */
+   tela:"100 % poliéster",
+   corte:"Caballero, manga corta y cuello redondo",
+   cuidados:[
+     "Lavar en máquina, ciclo delicado, a un máximo de 30 °C y con colores similares.",
+     "Usar jabón o detergente suave.",
+     "No usar blanqueador.",
+     "Secar en máquina a un máximo de 60 °C.",
+     "No exprimir.",
+     "No planchar."
+   ],
    /* Medidas de la playera extendida, en cm y pulgadas */
    medidas:{
      CH: {largo:68.6, largoIn:27, ancho:45.7, anchoIn:18},
@@ -864,9 +875,9 @@ function productHTML(p, modo){
     ${p.tolerancia?`<p class="tip"><b>Tolerancia:</b> largo ${p.tolerancia.largo} · ancho ${p.tolerancia.ancho}. Cada playera puede variar un poco.</p>`:""}
     <div class="size-how">${SIZE_SVG}<p class="tip"><b>Cómo medir:</b> extiende una playera que te quede bien. El <b>ancho</b> va de axila a axila y el <b>largo</b> del hombro al borde de abajo. Compáralas con la tabla. Si estás entre dos tallas, la más grande te queda más holgada.</p></div>`
     : `<p>Estamos midiendo cada talla para publicar la guía. Mientras, mándanos DM con tu estatura y cómo te gusta que te quede, y te ayudamos a elegir, pana.</p>`;
-  const tela = (p.tela||p.corte) ? `<details><summary>Tela y corte</summary><div class="dt">${p.tela?`<p><b>Tela:</b> ${p.tela}</p>`:""}${p.corte?`<p><b>Corte:</b> ${p.corte}</p>`:""}</div></details>` : "";
+  const tela = (p.tela||p.corte||p.cuidados) ? `<details><summary>Tela y cuidados</summary><div class="dt">${p.tela?`<p><b>Tela:</b> ${p.tela}</p>`:""}${p.corte?`<p><b>Corte:</b> ${p.corte}</p>`:""}${p.cuidados?`<p><b>Cuidados:</b></p><ul class="care">${p.cuidados.map(c=>`<li>${c}</li>`).join("")}</ul>`:""}</div></details>` : "";
   return `<article class="feature ${modo||""}">
-    <div class="f-media">${main}${thumbs}</div>
+    <div class="f-media">${main}${thumbs}${fotos.length&&colorDe(p)&&colorDe(p).id!=="negro"?'<p class="photo-note">Fotos de estudio hechas con IA a partir de la playera real. El estampado es el original y el tono puede variar un poco según tu pantalla.</p>':""}</div>
     <div class="f-info">
       ${p.nota?`<span class="launch label">${p.nota}</span>`:""}
       <h3>${p.nombre}</h3>
