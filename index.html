@@ -422,12 +422,12 @@ footer .mk{color:var(--hueso);font-size:1.15rem}
 
 /* Carrito */
 .scrim{position:fixed;inset:0;background:rgba(0,0,0,.72);z-index:20}
-.drawer{position:fixed;top:0;right:0;bottom:0;width:min(430px,100%);background:var(--asfalto);color:var(--hueso);border-left:4px solid var(--rosa);z-index:21;display:flex;flex-direction:column;
-  padding:calc(env(safe-area-inset-top,0px) + 20px) max(20px,env(safe-area-inset-right,0px)) calc(env(safe-area-inset-bottom,0px) + 20px) 20px}
-.drawer header{display:flex;justify-content:space-between;align-items:center;margin-bottom:16px}
+.drawer{position:fixed;top:0;right:0;bottom:0;height:100vh;height:100dvh;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;width:min(430px,100%);background:var(--asfalto);color:var(--hueso);border-left:4px solid var(--rosa);z-index:21;display:flex;flex-direction:column;
+  padding:0 max(20px,env(safe-area-inset-right,0px)) calc(env(safe-area-inset-bottom,0px) + 24px) 20px}
+.drawer header{display:flex;justify-content:space-between;align-items:center;margin:0 0 12px;position:sticky;top:0;z-index:2;background:var(--asfalto);padding:calc(env(safe-area-inset-top,0px) + 20px) 0 10px}
 .drawer h2{font-size:2.4rem;color:var(--hueso)}
 .x{background:transparent;border:2px solid var(--hueso);color:var(--hueso);width:36px;height:36px}
-.items{flex:1;overflow:auto;display:flex;flex-direction:column;gap:12px;min-height:0}
+.items{flex:0 0 auto;display:flex;flex-direction:column;gap:12px}
 .item{display:grid;grid-template-columns:1fr auto;gap:4px 12px;background:var(--carbon);border:2px solid #3a3a37;padding:12px}
 .item .t{font-weight:700}
 .item .m{color:var(--gris-claro);font-size:.85rem}
@@ -820,7 +820,7 @@ const PRODUCTOS = [
    ],
    /* Datos de la etiqueta de la prenda */
    tela:"100 % poliéster",
-   corte:"Caballero, manga corta y cuello redondo",
+   corte:"Unisex, manga corta y cuello redondo",
    cuidados:[
      "Lavar en máquina, ciclo delicado, a un máximo de 30 °C y con colores similares.",
      "Usar jabón o detergente suave.",
@@ -1039,7 +1039,7 @@ function updateOrder(){
   $("#orderText").value = txt;
   $("#waBtn").href = waLink(txt);
 }
-function openCart(o){ $("#drawer").hidden = !o; $("#scrim").hidden = !o; if(o) $("#closeCart").focus(); }
+function openCart(o){ $("#drawer").hidden = !o; $("#scrim").hidden = !o; lockScroll(o || !!modalId); if(o){ $("#drawer").scrollTop=0; $("#closeCart").focus(); } }
 let tt; function toast(m){ const t=$("#toast"); t.textContent=m; t.hidden=false; clearTimeout(tt); tt=setTimeout(()=>t.hidden=true,2000); }
 
 document.addEventListener("click", e=>{
