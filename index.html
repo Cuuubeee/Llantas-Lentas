@@ -647,6 +647,7 @@ footer .mk{color:var(--hueso);font-size:1.15rem}
       <div class="links">
         <a href="https://www.instagram.com/llantaslentas/" target="_blank" rel="noopener"><span>Instagram</span><span class="label">@llantaslentas</span></a>
         <a href="https://www.tiktok.com/@llantaslentas" target="_blank" rel="noopener"><span>TikTok</span><span class="label">@llantaslentas</span></a>
+        <a href="https://www.youtube.com/@Llantaslentas" target="_blank" rel="noopener"><span>YouTube</span><span class="label">@Llantaslentas</span></a>
         <a id="waContact" href="#" target="_blank" rel="noopener"><span>WhatsApp</span><span class="label" id="waShow"></span></a>
       </div>
     </div>
@@ -954,7 +955,7 @@ function renderRiders(){
         <div class="tags">${(r.disciplina||[]).map(d=>`<span class="label">${d}</span>`).join("")}</div>
         ${r.frase?`<p class="quote">${r.frase}</p>`:""}
       </div></article>`).join("");
-  $("#riderGrid").innerHTML = cards + `<div class="rider join"><span class="label" style="color:var(--rosa)">¿Rodamos juntos?</span><h3>Súmate al crew</h3><p>¿Eres rider y te late la marca? Mándanos DM con tus videos, sin importar tu nivel.</p><div class="join-acts"><a class="btn btn-rosa" href="https://www.instagram.com/llantaslentas/" target="_blank" rel="noopener">Mándanos DM</a><a class="btn btn-dark" href="https://www.tiktok.com/@llantaslentas" target="_blank" rel="noopener">TikTok</a></div></div>`;
+  $("#riderGrid").innerHTML = cards + `<div class="rider join"><span class="label" style="color:var(--rosa)">¿Rodamos juntos?</span><h3>Súmate al crew</h3><p>¿Eres rider y te late la marca? Mándanos DM con tus videos, sin importar tu nivel.</p><div class="join-acts"><a class="btn btn-rosa" href="https://www.instagram.com/llantaslentas/" target="_blank" rel="noopener">Mándanos DM</a><a class="btn btn-dark" href="https://www.tiktok.com/@llantaslentas" target="_blank" rel="noopener">TikTok</a><a class="btn btn-dark" href="https://www.youtube.com/@Llantaslentas" target="_blank" rel="noopener">YouTube</a></div></div>`;
 }
 function addToCart(id){
   const p = PRODUCTOS.find(x=>x.id===id);
