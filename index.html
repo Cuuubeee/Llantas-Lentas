@@ -246,6 +246,12 @@ section{padding-block:76px}
 #mailShow{text-transform:none;letter-spacing:.02em}
 .prov{border-top:2px solid #d4d4cc;margin-top:6px;padding-top:6px}
 .prov h3{font-size:1.2rem;margin:4px 0}
+.transfer{border:2px dashed #55554f;padding:12px 14px;display:grid;gap:10px}
+.transfer .label{color:var(--amarillo)}
+.transfer dl{display:grid;grid-template-columns:auto 1fr;gap:4px 14px;margin:0}
+.transfer dt{color:var(--gris-claro);font-size:.85rem}
+.transfer dd{margin:0;font-weight:700;text-align:right;overflow-wrap:anywhere}
+.transfer .clabe{letter-spacing:.06em;font-variant-numeric:tabular-nums}
 .pay-split{font-size:.92rem;color:var(--gris-claro)}
 .pay-split b{color:var(--hueso);font-variant-numeric:tabular-nums}
 .made-note{border-left:3px solid var(--amarillo);padding-left:8px;color:var(--gris-claro)}
@@ -694,6 +700,17 @@ footer .mk{color:var(--hueso);font-size:1.15rem}
         <option value="completo">Pago completo por adelantado (tarjeta o transferencia)</option>
       </select>
     </div>
+    <div class="transfer" id="transferBox" hidden>
+      <span class="label">Datos para transferir</span>
+      <dl>
+        <dt>Monto</dt><dd id="xferAmt"></dd>
+        <dt>Titular</dt><dd id="xferTit"></dd>
+        <dt>Banco</dt><dd id="xferBanco"></dd>
+        <dt>CLABE</dt><dd id="xferClabe" class="clabe"></dd>
+      </dl>
+      <button type="button" class="btn btn-line btn-block" id="copyClabe">Copiar CLABE</button>
+      <p class="note">En el concepto pon tu nombre y manda tu comprobante por WhatsApp. Si prefieres pagar con tarjeta, elige esa opción arriba.</p>
+    </div>
     <label class="chk" for="acepto"><input type="checkbox" id="acepto"><span>Leí la <button type="button" class="linkish" data-legal="cambios">política de cancelaciones y cambios</button> y el <button type="button" class="linkish" data-legal="privacidad">aviso de privacidad</button>.</span></label>
     <a class="btn btn-rosa btn-block" id="waBtn" href="#" target="_blank" rel="noopener">Pedir por WhatsApp</a>
     <textarea class="order-text" id="orderText" readonly aria-label="Texto del pedido"></textarea>
@@ -782,7 +799,9 @@ const TIENDA = {
   costoEntrega: 0,                 // 0 = "Incluida en el precio" (por ahora). Si después cobran envío, pon aquí el costo en pesos
   tiempoEntrega: "10 días hábiles", // tiempo en que mandamos a hacer la playera (entrega y cambios de talla)
   /* Datos del proveedor (la ley pide mostrarlos antes de comprar). Llena los que tengas. */
-  proveedor: {nombre:"Felipe Aldair Sánchez Reyes", domicilio:"La Pila, Cuajimalpa de Morelos, Ciudad de México", correo:"llantaslentas@gmail.com"},
+  proveedor: {nombre:"Felipe Aldair Sánchez Reyes", domicilio:"Calle Lajas 42, Colonia La Pila, Alcaldía Cuajimalpa de Morelos, Ciudad de México", correo:"llantaslentas@gmail.com"},
+  /* Datos para pagar por transferencia (SPEI). Se muestran en el carrito solo cuando el cliente elige transferencia. */
+  transferencia: {titular:"Felipe Aldair Sánchez Reyes", banco:"Mercado Pago W", clabe:"722969020224535608"},
   anticipo: 50,                    // % de anticipo para mandar a hacer el pedido (0 = sin anticipo)
 };
 /* Cada producto puede llevar:
@@ -1012,6 +1031,8 @@ function updateOrder(){
   const nombre = $("#custName").value.trim();
   const lines = cart.map(i=>{const p=PRODUCTOS.find(x=>x.id===i.id);return `• ${i.qty} x ${p.nombre}${i.color?" "+i.color:""}${i.talla?" (talla "+i.talla+")":""} – ${fmt(p.precio*i.qty)}`});
   const full = $("#payMethod").value==="completo", total = sub+env, ant = full ? total : calcAnticipo(total);
+  { const xt=TIENDA.transferencia, v=$("#payMethod").value, show=!!(xt&&xt.clabe&&(v==="anticipo-transferencia"||v==="completo"));
+    $("#transferBox").hidden=!show; if(show){ $("#xferAmt").textContent=fmt(ant); $("#xferTit").textContent=xt.titular; $("#xferBanco").textContent=xt.banco; $("#xferClabe").textContent=xt.clabe; } }
   const payLabel = $("#payMethod").selectedOptions[0].textContent;
   const payTxt = TIENDA.anticipo>0 ? `Pago: ${payLabel}\nAnticipo: ${fmt(ant)} · Resto al entregar: ${fmt(total-ant)}` : `Pago: ${payLabel}`;
   const txt = `¡Qué onda, Llantas Lentas! 🤘 Quiero hacer un pedido${nombre?" (soy "+nombre+")":""}:\n${lines.join("\n")}\nTotal: ${fmt(total)}\n${payTxt}\nEntrega: CDMX, incluida en el precio (sobre pedido, ${TIENDA.tiempoEntrega||"fecha por confirmar"} con fabricación incluida)\nLeí y acepto la política de cancelaciones y el aviso de privacidad.`;
@@ -1064,6 +1085,10 @@ $("#waBtn").addEventListener("click", e=>{ if(!$("#acepto").checked){ e.preventD
 $("#payBoxTxt").textContent = TIENDA.anticipo>0
   ? `Apartas con un anticipo del ${TIENDA.anticipo} % por tarjeta, Mercado Pago o transferencia. El resto lo pagas al entregar, en efectivo o por transferencia.`
   : "Tarjeta o Mercado Pago, transferencia, o efectivo al momento de la entrega.";
+$("#copyClabe").onclick = ()=>{
+  const c=(TIENDA.transferencia||{}).clabe||"";
+  navigator.clipboard.writeText(c).then(()=>toast("CLABE copiada")).catch(()=>{ const r=document.createRange(); r.selectNodeContents($("#xferClabe")); const sel=getSelection(); sel.removeAllRanges(); sel.addRange(r); toast("Selecciona y copia la CLABE"); });
+};
 $("#copyBtn").onclick = ()=>{
   const ta=$("#orderText");
   navigator.clipboard.writeText(ta.value).then(()=>toast("Pedido copiado")).catch(()=>{ ta.focus(); ta.select(); toast("Selecciona y copia el texto"); });
